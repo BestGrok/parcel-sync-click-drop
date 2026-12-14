@@ -1,0 +1,47 @@
+# Royal Mail Click & Drop sync — app configuration.
+# client_id is filled by "shopify app config link" once the Partner account is ready.
+client_id = ""
+name = "Parcel Sync for Click & Drop"
+handle = "parcel-sync-click-drop"
+# Replace with the Render URL (see DEPLOY.md step 4). "shopify app deploy" pushes these values.
+application_url = "https://parcel-sync-click-drop.onrender.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+[auth]
+redirect_urls = [ "https://parcel-sync-click-drop.onrender.com/auth/callback" ]
+
+[pos]
+embedded = false
+
+[access_scopes]
+# read_orders: order + shipping address (protected customer data level 2: name, address, phone, email)
+# read_products: weights, HS codes, country of origin for customs
+# read_all_orders: reconcile/backfill orders older than 60 days (needs Shopify approval in the Partner Dashboard)
+# *_merchant_managed_fulfillment_orders: create fulfilments with tracking
+scopes = "read_orders,read_all_orders,read_products,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders"
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  # Paid orders -> queue for Click & Drop. orders/create is deliberately not used: unpaid
+  # orders are ignored and the 10-minute sweep catches anything a webhook missed.
+  [[webhooks.subscriptions]]
+  topics = [ "orders/paid", "orders/updated", "orders/cancelled" ]
+  uri = "/webhooks/orders"
+
+  # Mandatory compliance topics for public apps
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/webhooks/compliance"

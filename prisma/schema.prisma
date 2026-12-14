@@ -1,0 +1,115 @@
+// Postgres (Neon free tier in production; any Postgres locally).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// Required by @shopify/shopify-app-session-storage-prisma
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  shop              String        @id // myshop.myshopify.com
+  clickDropKeyEnc   String? // AES-256-GCM, see app/lib/crypto.server.ts
+  clickDropKeyLast4 String?
+  accountType       String? // "OLP" | "OBA" | null
+  settings          Json          @default("{}") // SyncSettings (merged over DEFAULT_SETTINGS on read)
+  autoSync          Boolean       @default(true)
+  alertEmail        String?
+  keyInvalidSince   DateTime? // set on 401; polling paused for this shop until a new key is saved
+  lastSweepAt       DateTime?
+  lastPollAt        DateTime?
+  lastTickAt        DateTime?
+  lastTickError     String?
+  backfillFrom      DateTime? // one-off backfill requested from Settings (no age limit)
+  planName          String? // from currentAppInstallation.activeSubscriptions
+  monthOrderCount   Int           @default(0)
+  monthStartedAt    DateTime      @default(now())
+  alertState        Json          @default("{}")
+  installedAt       DateTime      @default(now())
+  uninstalledAt     DateTime?
+  orders            SyncedOrder[]
+  events            SyncEvent[]
+}
+
+enum SyncState {
+  PENDING // seen in Shopify, not yet sent
+  HELD // needs merchant action (holdCode DATA) or plan limit (holdCode QUOTA)
+  SENDING // POST in flight (crash-safe marker; reconciled by reference, never re-posted blindly)
+  SENT // exists in Click & Drop, awaiting label
+  FAILED // Click & Drop rejected it; errorMessage is Royal Mail's own reason
+  FULFILLED // tracking written back to Shopify
+  SKIPPED // not for Royal Mail (tag/location/digital/fulfilled elsewhere)
+  CANCELLED // cancelled in Shopify; removed from Click & Drop if no label yet
+}
+
+// Holds no customer PII: only Shopify order id/name and Click & Drop ids.
+model SyncedOrder {
+  id                   String    @id @default(cuid())
+  shop                 String
+  shopRef              Shop      @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  shopifyOrderId       String // gid
+  shopifyOrderName     String
+  reference            String? // Click & Drop orderReference (deterministic idempotency key)
+  clickDropId          Int?
+  state                SyncState @default(PENDING)
+  holdCode             String? // DATA | QUOTA
+  holdReasons          String[]
+  fixes                Json      @default("[]")
+  warnings             String[]
+  errorMessage         String?
+  attempts             Int       @default(0)
+  nextAttemptAt        DateTime?
+  trackingNumbers      String[]
+  shopifyFulfillmentId String?
+  cancelRequested      Boolean   @default(false)
+  sourceUpdatedAt      DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([shop, shopifyOrderId])
+  @@unique([shop, reference])
+  @@index([shop, state])
+  @@index([shop, state, nextAttemptAt])
+}
+
+// Short audit trail ("sent 10:02, fulfilled 14:35"). No PII; pruned after 90 days by the tick.
+model SyncEvent {
+  id        String   @id @default(cuid())
+  shop      String
+  shopRef   Shop     @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  orderId   String?
+  type      String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([shop, createdAt])
+}
+
+// Simple lease lock so overlapping cron calls never run the same shop twice.
+model JobLock {
+  key         String   @id
+  lockedUntil DateTime
+}

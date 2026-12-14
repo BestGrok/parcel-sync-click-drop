@@ -1,0 +1,15 @@
+# Cloudflare Worker that triggers the sync every 10 minutes (and keeps the Render free
+# instance warm). Deploy: see DEPLOY.md step 5.
+name = "parcel-sync-cron"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+# Public URL of the Render web service, no trailing slash
+APP_URL = "https://parcel-sync-click-drop.onrender.com"
+
+# Secret (not in this file): npx wrangler secret put JOB_SECRET
