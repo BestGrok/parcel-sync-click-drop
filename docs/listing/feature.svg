@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#16425B"/>
+<g transform="translate(70,90) scale(0.6)">
+  
+  <!-- sync arrows -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="butt">
+    <path d="M 905 455 A 330 330 0 0 0 330 470"/>
+    <path d="M 295 745 A 330 330 0 0 0 870 730"/>
+  </g>
+  <polygon points="905,318 985,470 825,470" fill="#FFFFFF"/>
+  <polygon points="295,882 215,730 375,730" fill="#FFFFFF"/>
+  <!-- parcel -->
+  <g stroke="#16425B" stroke-width="10" stroke-linejoin="round">
+    <polygon points="600,395 790,490 600,585 410,490" fill="#F6D7A7"/>
+    <polygon points="410,490 600,585 600,805 410,710" fill="#D9A86C"/>
+    <polygon points="790,490 600,585 600,805 790,710" fill="#C6915A"/>
+  </g>
+  <!-- tape -->
+  <polygon points="505,443 695,538 655,558 465,463" fill="#2A9D8F"/>
+  <polygon points="655,558 695,538 695,575 655,595" fill="#23867A"/>
+</g>
+<text x="800" y="380" fill="#FFFFFF" font-size="64" font-weight="700" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif">Parcel Sync</text>
+<text x="800" y="455" fill="#FFFFFF" font-size="64" font-weight="700" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif">for Click &amp; Drop</text>
+<text x="802" y="530" fill="#CFE3EC" font-size="34" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif">Shopify orders to Click &amp; Drop,</text>
+<text x="802" y="578" fill="#CFE3EC" font-size="34" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif">tracking back to Shopify</text>
+</svg>

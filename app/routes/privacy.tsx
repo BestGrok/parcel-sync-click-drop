@@ -1,7 +1,7 @@
 import { PublicPage } from "../components/PublicPage";
 import { SUPPORT_EMAIL } from "../lib/ui/links";
 
-export const LAST_UPDATED = "14 December 2026";
+export const LAST_UPDATED = "15 December 2026";
 
 export default function Privacy() {
   return (
@@ -10,7 +10,10 @@ export default function Privacy() {
       <p>
         This policy explains how Parcel Sync for Click & Drop ("the app", "we") handles data when a Shopify merchant ("you") installs it. The app sends your Shopify orders to your own Royal Mail Click & Drop account and brings tracking numbers back to Shopify. It is an independent app, not made by or affiliated with Royal Mail Group or Shopify.
       </p>
-      <p>Contact for privacy questions: <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>.</p>
+      <p>
+        The app is operated by Charlie N, Neuadd Pwllglas Village Hall, Pwllglas, Ruthin, LL15 2PB, United Kingdom. Contact for privacy questions:{" "}
+        <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>.
+      </p>
 
       <h2>Who is the controller</h2>
       <p>
@@ -54,7 +57,7 @@ export default function Privacy() {
       <h2>Who we share data with</h2>
       <ul>
         <li>Royal Mail Group Ltd: order and delivery details go to your Click & Drop account, under your agreement with Royal Mail.</li>
-        <li>Hosting providers: Render (application hosting), Neon (database), Cloudflare (scheduler). They act as our sub-processors and store data in the EU/US under standard contractual clauses.</li>
+        <li>Hosting providers: Render (application hosting) and Neon (database). They act as our sub-processors and store data in the EU/US under standard contractual clauses. Our scheduled sync is triggered by cron-job.org, which only calls our server and receives no merchant or customer data.</li>
         <li>Email provider (if alert emails are enabled): your alert email address and the alert text only.</li>
       </ul>
       <p>We don't sell data, use it for advertising or combine it with other sources.</p>
