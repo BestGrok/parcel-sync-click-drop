@@ -20,10 +20,10 @@ embedded = false
 [access_scopes]
 # read_orders: order + shipping address (protected customer data level 2: name, address, phone, email)
 # read_products: product/variant access and HS codes + country of origin (InventoryItem customs fields) for customs
-# read_all_orders: reconcile/backfill orders older than 60 days (needs Shopify approval in the Partner Dashboard)
+# read_all_orders is not requested (Shopify rejected it); orders older than 60 days cannot be read.
 # read_locations: list locations for the "only send orders from these locations" setting
 # *_merchant_managed_fulfillment_orders: create fulfilments with tracking
-scopes = "read_orders,read_all_orders,read_products,read_locations,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders"
+scopes = "read_orders,read_products,read_locations,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders"
 
 [webhooks]
 api_version = "2026-10"

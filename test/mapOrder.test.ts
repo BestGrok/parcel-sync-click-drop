@@ -146,8 +146,8 @@ describe("billing address", () => {
   it("falls back to shipping when the billing address is incomplete", () => {
     const r = mapOrder(order({ billingAddress: { name: "Jo Bloggs", city: "Ruthin", countryCodeV2: "GB" } }), settings());
     if (r.kind !== "ok") throw new Error(r.kind);
-    expect(r.request.billing?.address.addressLine1).toBe("1 Well St");
-    expect(r.request.billing?.address.postcode).toBe("LL15 1AF");
+    expect(r.request.billing?.address?.addressLine1).toBe("1 Well St");
+    expect(r.request.billing?.address?.postcode).toBe("LL15 1AF");
   });
 
   it("uses a complete Shopify billing address when there is one", () => {
@@ -165,7 +165,7 @@ describe("billing address", () => {
       settings(),
     );
     if (r.kind !== "ok") throw new Error(r.kind);
-    expect(r.request.billing?.address.fullName).toBe("Ann Pay");
+    expect(r.request.billing?.address?.fullName).toBe("Ann Pay");
   });
 });
 
