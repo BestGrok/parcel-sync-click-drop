@@ -1,0 +1,39 @@
+# Render Blueprint (optional). The same settings work when creating the service by hand
+# from the public repo URL. Secrets are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: parcel-sync-click-drop
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm run setup && npm run start
+    healthCheckPath: /jobs/tick
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SHOPIFY_APP_URL
+        value: https://parcel-sync-click-drop.onrender.com
+      - key: SCOPES
+        value: read_orders,read_all_orders,read_products,read_locations,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders
+      - key: APP_HANDLE
+        value: parcel-sync-click-drop
+      - key: CLICKDROP_AUTH_SCHEME
+        value: bearer
+      - key: TICK_BUDGET_MS
+        value: "240000"
+      - key: SHOPIFY_API_KEY
+        sync: false
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: JOB_SECRET
+        sync: false

@@ -17,7 +17,7 @@ database.sqlite
 .env.*
 !.env.example
 
-package-lock.json
+# package-lock.json IS committed: Render/Docker builds use `npm ci`
 yarn.lock
 pnpm-lock.yaml
 
@@ -31,3 +31,13 @@ pnpm-lock.yaml
 .react-router/
 
 app/types/admin-2026-10.schema.json
+
+# Secrets and local credentials
+*.env
+!*.env.example
+*secret*
+*credential*
+*.pem
+*.key
+*.p12
+*.bundle
