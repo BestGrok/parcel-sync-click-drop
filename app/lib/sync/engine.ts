@@ -234,6 +234,13 @@ async function push(deps: EngineDeps, shop: ShopRecord, start: Date) {
     }
   }
 
+  // 2b. Orders rejected only because Click & Drop wanted a billing address: re-send once with the fixed mapping.
+  for (const rec of await store.listOrders(shop.shop, { states: ["FAILED"], limit: PUSH_LIMIT })) {
+    if (rec.errorMessage && /Billing\.Address|billing address/i.test(rec.errorMessage) && rec.attempts < MAX_ATTEMPTS) {
+      await store.updateOrder(rec.id, { state: "PENDING", errorMessage: null, fixes: [], nextAttemptAt: null });
+    }
+  }
+
   // 3. Prepare pending orders.
   const pending = await store.listOrders(shop.shop, { states: ["PENDING"], dueBefore: start, limit: PUSH_LIMIT });
   const ready: Prepared[] = [];

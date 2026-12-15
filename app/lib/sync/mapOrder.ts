@@ -1,4 +1,4 @@
-import type { CreateOrderRequest, ProductItemRequest } from "../clickdrop/types";
+import type { AddressRequest, CreateOrderRequest, ProductItemRequest } from "../clickdrop/types";
 import type { ShopifyOrderForSync } from "./shopifyOrder";
 import type { Fix } from "./store";
 import type { SyncSettings } from "./settings";
@@ -133,7 +133,47 @@ export function mapOrder(order: ShopifyOrderForSync, settings: SyncSettings): Ma
     },
     tags: [{ key: "source", value: "shopify" }],
   };
+  // Click & Drop validates the billing address on some accounts even when it is omitted
+  // ("... is required ... (Billing.Address...)"). Always send a complete billing block:
+  // the Shopify billing address when it is usable, otherwise the shipping address.
+  request.billing = { address: billingAddress(order, a, country) };
   return { kind: "ok", request, warnings };
+}
+
+/** True when an address has everything Click & Drop needs for a billing address. */
+function usableBilling(b: ShopifyOrderForSync["billingAddress"]): boolean {
+  if (!b) return false;
+  if (!b.address1?.trim() || !b.city?.trim() || !b.countryCodeV2?.trim()) return false;
+  if (!b.name?.trim() && !b.company?.trim()) return false;
+  if (b.countryCodeV2.trim().toUpperCase() === "GB" && !b.zip?.trim()) return false;
+  return true;
+}
+
+function billingAddress(order: ShopifyOrderForSync, ship: NonNullable<ShopifyOrderForSync["shippingAddress"]>, shipCountry: string): AddressRequest {
+  const b = order.billingAddress;
+  if (usableBilling(b) && b) {
+    return {
+      fullName: clip(b.name, 210),
+      companyName: clip(b.company, 100),
+      addressLine1: clip(b.address1, 100)!,
+      addressLine2: clip(b.address2, 100),
+      city: clip(b.city, 100)!,
+      county: clip(b.province, 100),
+      postcode: clip(b.zip, 20),
+      countryCode: b.countryCodeV2!.trim().toUpperCase(),
+    };
+  }
+  // Fall back to the shipping address; borrow a name from the billing address if shipping has none.
+  return {
+    fullName: clip(ship.name, 210) ?? clip(b?.name, 210),
+    companyName: clip(ship.company, 100) ?? clip(b?.company, 100) ?? (clip(ship.name, 210) || clip(b?.name, 210) ? undefined : "Customer"),
+    addressLine1: clip(ship.address1, 100)!,
+    addressLine2: clip(ship.address2, 100),
+    city: clip(ship.city, 100)!,
+    county: clip(ship.province, 100),
+    postcode: clip(ship.zip, 20),
+    countryCode: shipCountry,
+  };
 }
 
 export function pickService(title: string | null | undefined, settings: SyncSettings) {

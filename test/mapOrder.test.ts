@@ -129,3 +129,52 @@ describe("pickService", () => {
     expect(pickService("Standard", s)).toEqual({ serviceCode: "CRL48", packageFormat: undefined });
   });
 });
+
+describe("billing address", () => {
+  it("falls back to the shipping address when Shopify has no billing address", () => {
+    const r = mapOrder(order({ billingAddress: null, shippingLineTitle: "Standard" }), settings());
+    if (r.kind !== "ok") throw new Error(r.kind);
+    expect(r.request.billing?.address).toMatchObject({
+      fullName: "Jo Bloggs",
+      addressLine1: "1 Well St",
+      city: "Ruthin",
+      postcode: "LL15 1AF",
+      countryCode: "GB",
+    });
+  });
+
+  it("falls back to shipping when the billing address is incomplete", () => {
+    const r = mapOrder(order({ billingAddress: { name: "Jo Bloggs", city: "Ruthin", countryCodeV2: "GB" } }), settings());
+    if (r.kind !== "ok") throw new Error(r.kind);
+    expect(r.request.billing?.address.addressLine1).toBe("1 Well St");
+    expect(r.request.billing?.address.postcode).toBe("LL15 1AF");
+  });
+
+  it("uses a complete Shopify billing address when there is one", () => {
+    const r = mapOrder(
+      order({ billingAddress: { name: "Ann Pay", address1: "9 Bill Rd", city: "Denbigh", zip: "LL16 3AA", countryCodeV2: "GB" } }),
+      settings(),
+    );
+    if (r.kind !== "ok") throw new Error(r.kind);
+    expect(r.request.billing?.address).toMatchObject({ fullName: "Ann Pay", addressLine1: "9 Bill Rd", city: "Denbigh", postcode: "LL16 3AA" });
+  });
+
+  it("borrows the billing name when the shipping address has no name", () => {
+    const r = mapOrder(
+      order({ shippingAddress: { ...order().shippingAddress!, name: null }, billingAddress: { name: "Ann Pay" } }),
+      settings(),
+    );
+    if (r.kind !== "ok") throw new Error(r.kind);
+    expect(r.request.billing?.address.fullName).toBe("Ann Pay");
+  });
+});
+
+describe("unmatched shipping method", () => {
+  it("still sends the order without a serviceCode and only warns", () => {
+    const r = mapOrder(order({ shippingLineTitle: "Standard" }), settings());
+    expect(r.kind).toBe("ok");
+    if (r.kind !== "ok") return;
+    expect(r.request.postageDetails?.serviceCode).toBeUndefined();
+    expect(r.warnings.join(" ")).toContain("No Royal Mail service matched 'Standard'");
+  });
+});

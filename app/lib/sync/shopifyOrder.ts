@@ -39,6 +39,7 @@ export interface ShopifyOrderForSync {
   phone?: string | null;
   note?: string | null;
   shippingAddress?: ShopifyAddress | null;
+  billingAddress?: ShopifyAddress | null;
   shippingLineTitle?: string | null; // e.g. "Royal Mail Tracked 48"
   lineItems: ShopifyLineItem[];
   /** Fulfilment location id, so multi-location shops only send their own orders. */

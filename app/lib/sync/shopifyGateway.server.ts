@@ -24,6 +24,7 @@ export const ORDER_FOR_SYNC_QUERY = `#graphql
       currentTotalTaxSet { shopMoney { amount } }
       currentTotalPriceSet { shopMoney { amount } }
       shippingAddress { name company address1 address2 city province zip countryCodeV2 phone }
+      billingAddress { name company address1 address2 city province zip countryCodeV2 phone }
       shippingLine { title }
       fulfillmentOrders(first: 10, query: "status:OPEN OR status:IN_PROGRESS") {
         nodes {
@@ -124,6 +125,7 @@ export function parseOrder(o: any): OrderDetail | null {
     note: o.note,
     tags: o.tags ?? [],
     shippingAddress: o.shippingAddress,
+    billingAddress: o.billingAddress ?? null,
     shippingLineTitle: o.shippingLine?.title ?? null,
     lineItems,
     locationIds: [...new Set(fos.map((fo) => fo.assignedLocation?.location?.id).filter(Boolean))] as string[],
